@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://yang-yty123.github.io/sitemap.xml
+Sitemap: https://yang-yty123.github.io/asr-transcriber/sitemap.xml

@@ -1,0 +1,1257 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>阿杨不淌口水 · 计科大二，爱折腾的技术菜鸟</title>
+<meta name="description" content="阿杨不淌口水的小窝。计科大二，折腾 STM32、ESP32、FreeRTOS、嵌入式 Linux 和边缘 AI，偶尔写点全栈玩具。">
+<meta name="author" content="阿杨不淌口水">
+<meta name="theme-color" content="#0b0f14">
+<meta name="color-scheme" content="dark light">
+<link rel="canonical" href="https://yang-yty123.github.io/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23e85d3f'/%3E%3Ctext x='32' y='46' font-size='38' font-family='KaiTi,serif' text-anchor='middle' fill='%23fff8ef'%3E%E6%9D%A8%3C/text%3E%3C/svg%3E">
+
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:site_name" content="阿杨不淌口水">
+<meta property="og:title" content="阿杨不淌口水 · 计科大二，爱折腾的技术菜鸟">
+<meta property="og:description" content="一个小窝。折腾 STM32、ESP32、FreeRTOS、嵌入式 Linux 和边缘 AI，也写点全栈玩具。">
+<meta property="og:url" content="https://yang-yty123.github.io/">
+<meta property="og:image" content="https://yang-yty123.github.io/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="阿杨不淌口水：计科大二，爱折腾的技术菜鸟">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="阿杨不淌口水">
+<meta name="twitter:description" content="计科大二，爱折腾的技术菜鸟。">
+<meta name="twitter:image" content="https://yang-yty123.github.io/assets/og.png">
+
+<link rel="sitemap" type="application/xml" href="https://yang-yty123.github.io/sitemap.xml">
+<script>
+(function () {
+  var stored = null;
+  try { stored = localStorage.getItem('ayang-theme'); } catch (e) {}
+  var requested = new URLSearchParams(window.location.search).get('theme');
+  var theme = requested === 'light' || requested === 'dark'
+    ? requested
+    : (stored === 'light' || stored === 'dark'
+      ? stored
+      : (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'));
+  document.documentElement.dataset.theme = theme;
+  document.documentElement.style.colorScheme = theme;
+  var meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', theme === 'light' ? '#f2efe8' : '#0b0f14');
+})();
+</script>
+<style>
+  :root {
+    --bg: #0b0f14;
+    --bg-elev: #11171d;
+    --bg-soft: #0e1319;
+    --text: #f0eee6;
+    --muted: #9aa3a2;
+    --faint: #687276;
+    --line: #242c32;
+    --line-soft: #1a2228;
+    --accent: #ff6b4a;
+    --accent-soft: rgba(255, 107, 74, .13);
+    --accent-2: #8fd8c1;
+    --seal: #e85d3f;
+    --dot: rgba(255, 255, 255, .035);
+    --glow-a: rgba(255, 107, 74, .075);
+    --glow-b: rgba(143, 216, 193, .045);
+    --term-bg: #10161d;
+    --term-top: #171e26;
+    --term-line: #2c353d;
+    --term-text: #d8ded9;
+    --shadow: 0 30px 70px -36px rgba(0, 0, 0, .85);
+    --font-ui: "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+    --font-mono: "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  }
+
+  html[data-theme="light"] {
+    --bg: #f2efe8;
+    --bg-elev: #fbf9f4;
+    --bg-soft: #ebe7dd;
+    --text: #171b1d;
+    --muted: #5f6868;
+    --faint: #666f68;
+    --line: #d8d2c5;
+    --line-soft: #e3ded4;
+    --accent: #b83f26;
+    --accent-soft: rgba(193, 68, 40, .10);
+    --accent-2: #167a6d;
+    --seal: #c8442e;
+    --dot: rgba(23, 27, 29, .075);
+    --glow-a: rgba(217, 78, 50, .075);
+    --glow-b: rgba(22, 122, 109, .055);
+    --term-bg: #171c21;
+    --term-top: #1f262d;
+    --term-line: #333b42;
+    --term-text: #dfe4df;
+    --shadow: 0 30px 68px -38px rgba(54, 45, 34, .5);
+  }
+
+  html.konami {
+    --accent: #c8ff5e;
+    --accent-soft: rgba(200, 255, 94, .13);
+    --accent-2: #ff85bb;
+    --seal: #8b5cf6;
+    --glow-a: rgba(200, 255, 94, .10);
+    --glow-b: rgba(255, 133, 187, .08);
+  }
+
+  html.konami[data-theme="light"] {
+    --accent: #6d35d8;
+    --accent-soft: rgba(109, 53, 216, .10);
+    --accent-2: #007f70;
+    --seal: #6d35d8;
+    --glow-a: rgba(109, 53, 216, .08);
+    --glow-b: rgba(0, 127, 112, .06);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-ui);
+    font-size: 16px;
+    line-height: 1.65;
+    overflow-x: hidden;
+    transition: background-color .25s ease, color .25s ease;
+  }
+  ::selection { color: #08100d; background: var(--accent-2); }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; }
+  img { display: block; max-width: 100%; }
+  p, h1, h2, h3 { margin: 0; }
+  :focus-visible { outline: 2px solid var(--accent-2); outline-offset: 4px; }
+
+  .wrap { width: min(1120px, calc(100% - 48px)); margin-inline: auto; }
+  .skip {
+    position: fixed; top: 10px; left: 10px; z-index: 100;
+    padding: 8px 12px; border-radius: 6px;
+    background: var(--text); color: var(--bg);
+    transform: translateY(-160%);
+  }
+  .skip:focus { transform: translateY(0); }
+
+  .backdrop {
+    position: fixed; inset: 0; z-index: -2; pointer-events: none;
+    background:
+      radial-gradient(780px 560px at 82% 6%, var(--glow-a), transparent 68%),
+      radial-gradient(660px 520px at 8% 92%, var(--glow-b), transparent 72%),
+      var(--bg);
+  }
+  .backdrop::after {
+    content: ""; position: absolute; inset: 0;
+    background-image: radial-gradient(circle at 1px 1px, var(--dot) 1px, transparent 1.2px);
+    background-size: 26px 26px;
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 58%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 58%, transparent 100%);
+  }
+
+  .top {
+    position: sticky; top: 0; z-index: 20;
+    border-bottom: 1px solid var(--line-soft);
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+  }
+  .top-inner {
+    display: flex; align-items: center; gap: 18px;
+    min-height: 62px;
+  }
+  .brand { display: inline-flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .stamp {
+    display: grid; place-items: center;
+    width: 31px; height: 31px;
+    border-radius: 7px;
+    background: var(--seal);
+    color: #fff8ef;
+    font-family: "Kaiti SC", KaiTi, STKaiti, serif;
+    font-size: 20px; line-height: 1;
+    box-shadow: 0 3px 10px -4px color-mix(in srgb, var(--seal) 70%, transparent);
+    transform: rotate(-3deg);
+    transition: transform .25s ease, background-color .25s ease;
+  }
+  .brand:hover .stamp { transform: rotate(4deg) scale(1.04); }
+  .brand-name { font-size: .93rem; font-weight: 650; letter-spacing: .015em; }
+  .quote {
+    display: flex; align-items: center; gap: 9px;
+    min-width: 0; margin-inline: auto;
+    color: var(--muted); font-size: 12px;
+  }
+  .quote-label {
+    flex: none;
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: .16em;
+  }
+  .quote-label::before {
+    content: ""; display: inline-block;
+    width: 5px; height: 5px; margin-right: 6px;
+    border-radius: 50%; background: currentColor;
+    vertical-align: 1px;
+    opacity: .8;
+  }
+  .quote-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 460px;
+    color: var(--muted);
+    transition: opacity .25s ease;
+  }
+  .quote-text.is-fresh { animation: quote-in .5s ease both; }
+  @keyframes quote-in { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+  .quote-from { flex: none; color: var(--faint); font-size: 11px; }
+  .toggle {
+    display: grid; place-items: center;
+    width: 36px; height: 36px; padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: color .2s ease, border-color .2s ease, transform .2s ease;
+  }
+  .toggle:hover { color: var(--accent); border-color: var(--accent); transform: rotate(-8deg); }
+  .toggle svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(380px, .92fr);
+    align-items: center;
+    gap: clamp(3rem, 7vw, 6.5rem);
+    padding-block: clamp(4.6rem, 9vh, 7rem) clamp(4rem, 8vh, 6rem);
+  }
+  .hero-copy { position: relative; z-index: 1; }
+  .greeting {
+    display: flex; align-items: center; gap: 10px;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: .04em;
+  }
+  .greeting .pulse {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--accent-2);
+    box-shadow: 0 0 0 0 var(--accent-2);
+    animation: ping 2.8s ease-out infinite;
+  }
+  @keyframes ping {
+    0%, 55%, 100% { box-shadow: 0 0 0 0 transparent; }
+    8% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent-2) 16%, transparent); }
+  }
+  .greeting .slash { color: var(--faint); opacity: .6; }
+  .greeting time { color: var(--faint); font-variant-numeric: tabular-nums; }
+  .hero-title {
+    margin-top: 21px;
+    font-size: clamp(2.3rem, 4.8vw, 4.65rem);
+    font-weight: 680;
+    line-height: 1.16;
+    letter-spacing: -.045em;
+  }
+  .hero-title > span { display: block; }
+  .hero-title em {
+    position: relative;
+    display: inline-block;
+    color: var(--accent);
+    font-style: normal;
+    white-space: nowrap;
+    z-index: 0;
+  }
+  .hero-title em::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    left: -.02em; right: -.03em; bottom: .035em;
+    height: .16em;
+    border-radius: 2px;
+    background: var(--accent-soft);
+    transform: rotate(-1.1deg);
+  }
+  .hero-foot {
+    display: flex; align-items: center; gap: 12px;
+    margin-top: 35px;
+    color: var(--faint);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+  }
+  .hero-foot::before {
+    content: ""; width: 50px; height: 1px;
+    background: linear-gradient(90deg, var(--accent), var(--line));
+  }
+
+  .terminal-wrap {
+    position: relative;
+    justify-self: end;
+    width: 100%;
+    max-width: 472px;
+    padding: 0 10px 12px 0;
+  }
+  .terminal-wrap::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 18px -2px -2px 18px;
+    border: 1px solid var(--line);
+    border-radius: 15px;
+  }
+  .terminal {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--term-line);
+    border-radius: 14px;
+    background: var(--term-bg);
+    box-shadow: var(--shadow);
+    transform: rotate(.65deg);
+    transition: transform .35s ease, border-color .25s ease;
+  }
+  .terminal-wrap:hover .terminal { transform: rotate(0deg) translateY(-2px); }
+  .terminal::after {
+    content: "";
+    position: absolute; inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(to bottom, transparent 0, transparent 3px, rgba(0, 0, 0, .08) 3px, rgba(0, 0, 0, .08) 4px);
+    opacity: .45;
+  }
+  .term-bar {
+    display: flex; align-items: center; gap: 7px;
+    height: 42px; padding: 0 15px;
+    border-bottom: 1px solid var(--term-line);
+    background: var(--term-top);
+  }
+  .term-dot { width: 8px; height: 8px; border-radius: 50%; background: #4a535a; }
+  .term-dot:nth-child(1) { background: #f36f56; }
+  .term-dot:nth-child(2) { background: #e8b45a; }
+  .term-dot:nth-child(3) { background: #6fbf8e; }
+  .term-title {
+    margin-left: 10px;
+    color: #7f8994;
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+  .term-body {
+    min-height: 274px;
+    padding: 24px 22px 22px;
+    color: var(--term-text);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.72;
+    letter-spacing: -.01em;
+  }
+  .term-line { min-height: 1.72em; white-space: nowrap; overflow: hidden; }
+  .term-line .prompt { color: var(--accent); }
+  .term-line .cmd { color: #d9dfdc; }
+  .term-line .cmd::after {
+    content: "";
+    display: inline-block;
+    width: .52em; height: 1.05em;
+    margin-left: 3px;
+    vertical-align: -.18em;
+    background: var(--accent-2);
+    animation: blink 1s steps(1) infinite;
+  }
+  .term-line .cmd.is-done::after { display: none; }
+  .term-line.out {
+    padding-left: 1.1em;
+    color: #e8ece7;
+    opacity: 0;
+    transform: translateY(2px);
+    transition: opacity .25s ease, transform .25s ease;
+  }
+  .term-line.out.is-shown { opacity: 1; transform: none; }
+  .term-line.out.mint { color: var(--accent-2); }
+  .term-line.out.hot { color: var(--accent); }
+  .cursor {
+    display: inline-block;
+    width: 7px; height: 15px;
+    margin-top: 7px;
+    background: var(--accent-2);
+    vertical-align: middle;
+    animation: blink 1.1s steps(1) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+  .term-static { min-height: auto; }
+
+  .section { padding-top: clamp(4.4rem, 8vw, 7rem); }
+  .section-head {
+    display: flex; align-items: baseline; gap: 15px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+  }
+  .sec-num {
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: .12em;
+  }
+  .section-head h2 {
+    font-size: clamp(1.35rem, 2.4vw, 1.9rem);
+    font-weight: 650;
+    letter-spacing: -.035em;
+  }
+  .sec-note {
+    margin-left: auto;
+    color: var(--faint);
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+  }
+
+  .project-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.52fr) minmax(0, .9fr);
+    gap: 20px;
+    margin-top: 26px;
+  }
+  .card {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: linear-gradient(155deg, var(--bg-elev), var(--bg-soft));
+  }
+  .project-card {
+    display: flex;
+    flex-direction: column;
+    transition: border-color .25s ease, transform .25s ease;
+  }
+  .project-card:hover { border-color: color-mix(in srgb, var(--accent) 42%, var(--line)); transform: translateY(-2px); }
+  .shot {
+    position: relative;
+    display: block;
+    aspect-ratio: 1200 / 769;
+    overflow: hidden;
+    border-bottom: 1px solid var(--line);
+    background: #0a0d11;
+  }
+  .shot::after {
+    content: "";
+    position: absolute; inset: auto 0 0;
+    height: 22%;
+    background: linear-gradient(to top, rgba(7, 10, 13, .24), transparent);
+    pointer-events: none;
+  }
+  .shot img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    transition: transform .65s cubic-bezier(.2, .7, .2, 1);
+  }
+  .project-card:hover .shot img { transform: scale(1.018); }
+  .card-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 21px 23px 22px;
+  }
+  .kicker {
+    display: flex; align-items: center; gap: 7px;
+    margin-bottom: 10px;
+    color: var(--accent-2);
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+  }
+  .kicker .dot {
+    width: 5px; height: 5px; border-radius: 50%;
+    background: currentColor;
+  }
+  .kicker .dot.live { animation: soft-pulse 2s ease-in-out infinite; }
+  @keyframes soft-pulse { 50% { opacity: .28; } }
+  .card h3 {
+    font-size: 1.44rem;
+    font-weight: 650;
+    letter-spacing: -.025em;
+    line-height: 1.25;
+  }
+  .card-lede {
+    margin-top: 7px;
+    color: var(--muted);
+    font-size: .93rem;
+    line-height: 1.65;
+  }
+  .tags {
+    display: flex; flex-wrap: wrap; gap: 5px 0;
+    margin-top: 13px;
+    color: var(--faint);
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    letter-spacing: .015em;
+  }
+  .tags span + span::before {
+    content: "·";
+    margin: 0 .55em;
+    color: var(--line);
+  }
+  .card-links {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 15px;
+    margin-top: auto;
+    padding-top: 17px;
+  }
+  .card-link {
+    position: relative;
+    display: inline-flex; align-items: center; gap: 5px;
+    padding-bottom: 2px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text);
+    border-bottom: 1px solid var(--line);
+    transition: color .2s ease, border-color .2s ease;
+  }
+  .card-link:hover { color: var(--accent); border-color: var(--accent); }
+  .card-link .arrow { font-size: 12px; transition: transform .2s ease; }
+  .card-link:hover .arrow { transform: translate(1px, -1px); }
+  .card-link.is-muted { color: var(--muted); }
+  .card-link.is-muted:hover { color: var(--accent-2); border-color: var(--accent-2); }
+
+  .ghost-card {
+    display: flex;
+    flex-direction: column;
+    border-style: dashed;
+    background:
+      radial-gradient(circle at 1px 1px, var(--dot) 1px, transparent 1.2px) 0 0 / 20px 20px,
+      linear-gradient(155deg, var(--bg-soft), var(--bg-elev));
+  }
+  .wip {
+    position: absolute; top: 14px; right: 14px; z-index: 1;
+    padding: 3px 7px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    color: var(--faint);
+    background: color-mix(in srgb, var(--bg) 55%, transparent);
+    font-family: var(--font-mono);
+    font-size: 8px;
+    letter-spacing: .18em;
+  }
+  .chip-art {
+    display: flex; flex: 1; align-items: center; justify-content: center;
+    min-height: 218px;
+    padding: 22px 16px 2px;
+  }
+  .chip-art svg { width: 100%; max-width: 360px; height: auto; overflow: visible; }
+  .chip-art .trace { fill: none; stroke: var(--line); stroke-width: 1.25; }
+  .chip-art .trace.hot { stroke: var(--accent); opacity: .52; }
+  .chip-art .pin { fill: var(--faint); opacity: .55; }
+  .chip-art .board { fill: none; stroke: var(--faint); stroke-width: 1; opacity: .5; }
+  .chip-art .chip { fill: var(--bg-elev); stroke: var(--muted); stroke-width: 1.1; }
+  .chip-art text {
+    fill: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: .1em;
+  }
+  .chip-art .led { fill: var(--accent); filter: drop-shadow(0 0 4px var(--accent)); animation: led 2.4s ease-in-out infinite; }
+  @keyframes led { 50% { opacity: .24; } }
+  .ghost-card .card-body { flex: 0; padding-top: 0; }
+  .ghost-card .card h3 { font-size: 1.26rem; }
+  .ghost-card .card-lede { font-size: .9rem; }
+  .ghost-meta {
+    margin-top: auto;
+    padding-top: 18px;
+    color: var(--faint);
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: .06em;
+  }
+
+  .maker-line {
+    display: flex; flex-wrap: wrap; align-items: baseline;
+    gap: .65rem 0;
+    margin-top: 27px;
+    font-family: var(--font-mono);
+    font-size: clamp(.9rem, 1.45vw, 1.08rem);
+    line-height: 1.9;
+    color: var(--text);
+    letter-spacing: -.02em;
+  }
+  .maker-line span { white-space: nowrap; }
+  .maker-line span + span::before {
+    content: "/";
+    margin: 0 .78em;
+    color: var(--faint);
+    opacity: .48;
+    font-weight: 400;
+  }
+  .maker-line .tiny {
+    color: var(--muted);
+    font-family: var(--font-ui);
+    font-size: .72em;
+    letter-spacing: .01em;
+  }
+  .maker-line .tail {
+    color: var(--muted);
+    font-family: var(--font-ui);
+    font-size: .88em;
+    letter-spacing: .01em;
+  }
+
+  .notes-list {
+    list-style: none;
+    margin: 25px 0 0;
+    padding: 0;
+    border-top: 1px solid var(--line-soft);
+  }
+  .note {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 20px;
+    padding: 21px 4px;
+    border-bottom: 1px solid var(--line-soft);
+    transition: padding-left .25s ease, background-color .25s ease;
+  }
+  .note:hover { padding-left: 10px; background: color-mix(in srgb, var(--accent-soft) 34%, transparent); }
+  .note-index {
+    color: var(--faint);
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: .1em;
+  }
+  .note h3 {
+    font-size: clamp(.98rem, 1.15vw, 1.12rem);
+    font-weight: 560;
+    line-height: 1.5;
+    letter-spacing: -.012em;
+  }
+  .note-sub {
+    margin-top: 3px;
+    color: var(--faint);
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: .05em;
+  }
+  .note-state {
+    padding: 4px 9px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--faint);
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: .06em;
+    white-space: nowrap;
+  }
+  .note:hover .note-state { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
+
+  .footer {
+    margin-top: clamp(5rem, 10vw, 8rem);
+    border-top: 1px solid var(--line);
+    padding: 42px 0 27px;
+  }
+  .footer-main {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 38px;
+  }
+  .footer-note {
+    max-width: 430px;
+    color: var(--muted);
+    font-size: .86rem;
+    line-height: 1.8;
+  }
+  .footer-note strong {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--text);
+    font-size: .95rem;
+    font-weight: 600;
+  }
+  .footer-links { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+  .footer-link {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    transition: color .2s ease, border-color .2s ease, transform .2s ease;
+  }
+  .footer-link:hover { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 52%, var(--line)); transform: translateY(-1px); }
+  .footer-link svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .footer-base {
+    display: flex; align-items: center; justify-content: space-between; gap: 18px;
+    margin-top: 36px; padding-top: 16px;
+    border-top: 1px solid var(--line-soft);
+    color: var(--faint);
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: .04em;
+  }
+  .footer-base a { transition: color .2s ease; }
+  .footer-base a:hover { color: var(--accent); }
+  .to-top { display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; cursor: pointer; color: var(--faint); font: inherit; }
+  .to-top:hover { color: var(--accent); }
+
+  .toast {
+    position: fixed; z-index: 60;
+    right: 22px; bottom: 22px;
+    display: flex; align-items: center; gap: 10px;
+    max-width: calc(100vw - 44px);
+    padding: 11px 12px 11px 14px;
+    border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--line));
+    border-radius: 9px;
+    background: color-mix(in srgb, var(--bg-elev) 94%, transparent);
+    box-shadow: 0 18px 45px -20px rgba(0, 0, 0, .7);
+    color: var(--text);
+    font-size: 12px;
+    opacity: 0; pointer-events: none;
+    transform: translateY(12px);
+    transition: opacity .3s ease, transform .3s ease;
+  }
+  .toast.is-open { opacity: 1; pointer-events: auto; transform: none; }
+  .toast-mark {
+    width: 7px; height: 7px; flex: none;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent);
+  }
+  .toast button {
+    display: grid; place-items: center;
+    width: 24px; height: 24px; margin-left: 2px; padding: 0;
+    border: 0; border-radius: 50%;
+    background: transparent; color: var(--faint);
+    cursor: pointer;
+  }
+  .toast button:hover { color: var(--text); background: var(--line-soft); }
+
+  @media (max-width: 880px) {
+    .hero {
+      grid-template-columns: 1fr;
+      gap: 3.6rem;
+      min-height: auto;
+      padding-block: 4.3rem 3.2rem;
+    }
+    .terminal-wrap { justify-self: start; max-width: 500px; }
+    .hero-title { font-size: clamp(2.25rem, 7.4vw, 4.2rem); }
+    .project-grid { grid-template-columns: 1fr; }
+    .ghost-card { min-height: 0; }
+    .chip-art { min-height: 184px; }
+  }
+  @media (max-width: 700px) {
+    .wrap { width: min(100% - 32px, 560px); }
+    .top-inner { flex-wrap: wrap; gap: 8px 12px; padding-block: 11px; }
+    .brand { flex: 1; }
+    .quote {
+      order: 3; flex-basis: 100%;
+      margin: 0; padding-top: 9px;
+      border-top: 1px solid var(--line-soft);
+    }
+    .quote-text { max-width: none; }
+    .quote-from { display: none; }
+    .toggle { width: 33px; height: 33px; }
+    .hero { gap: 3rem; padding-block: 3.3rem 2.5rem; }
+    .hero-title {
+      font-size: clamp(2.1rem, 10vw, 3.25rem);
+      letter-spacing: -.06em;
+      line-height: 1.2;
+      margin-top: 17px;
+    }
+    .hero-foot { margin-top: 27px; font-size: 9px; }
+    .terminal-wrap { padding-right: 8px; }
+    .term-body { min-height: 214px; padding: 20px 17px 18px; font-size: 12px; }
+    .section { padding-top: 4.2rem; }
+    .sec-note { display: none; }
+    .project-grid { margin-top: 20px; gap: 14px; }
+    .card-body { padding: 18px 18px 20px; }
+    .card h3 { font-size: 1.28rem; }
+    .chip-art { min-height: 170px; padding-inline: 8px; }
+    .ghost-meta { padding-top: 14px; }
+    .maker-line { display: block; line-height: 2.05; }
+    .maker-line span { display: inline; }
+    .maker-line span + span::before { margin: 0 .55em; }
+    .note { grid-template-columns: 34px minmax(0, 1fr); gap: 10px 8px; padding: 17px 2px; }
+    .note-state { grid-column: 2; justify-self: start; margin-top: 2px; }
+    .note:hover { padding-left: 5px; }
+    .footer-main { display: block; }
+    .footer-links { justify-content: flex-start; margin-top: 22px; }
+    .footer-base { align-items: flex-start; flex-direction: column; gap: 9px; }
+    .toast { right: 16px; bottom: 16px; max-width: calc(100vw - 32px); }
+  }
+  @media (max-width: 390px) {
+    .hero-title { font-size: 2rem; }
+    .quote-label { font-size: 8px; }
+    .brand-name { font-size: .86rem; }
+    .term-body { font-size: 11.5px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: .01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .01ms !important;
+    }
+  }
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "阿杨不淌口水",
+  "alternateName": "Yang-YTY123",
+  "url": "https://yang-yty123.github.io/",
+  "email": "mailto:19181790527@163.com",
+  "sameAs": [
+    "https://github.com/Yang-YTY123"
+  ]
+}
+</script>
+<!-- GOOGLE_SITE_VERIFICATION -->
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="backdrop" aria-hidden="true"></div>
+
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="/" aria-label="阿杨不淌口水，回到首页">
+      <span class="stamp" aria-hidden="true">杨</span>
+      <span class="brand-name">阿杨不淌口水</span>
+    </a>
+    <div class="quote" aria-label="每日一言">
+      <span class="quote-label">每日一言</span>
+      <span class="quote-text" id="hitokoto">保持好奇，保持折腾。</span>
+      <span class="quote-from" id="hitokoto-from">/ 自己</span>
+    </div>
+    <button class="toggle" id="theme-toggle" type="button" aria-label="切换到浅色模式" title="切换深浅色">
+      <svg id="theme-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M21.5 12h-2M4.5 12h-2M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4M18.7 18.7l-1.4-1.4M6.7 6.7 5.3 5.3"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+  <section class="wrap hero" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <p class="greeting">
+        <span class="pulse" aria-hidden="true"></span>
+        <span id="greeting">你好，来坐会儿</span>
+        <span class="slash" aria-hidden="true">/</span>
+        <time id="clock">--:--</time>
+      </p>
+      <h1 class="hero-title" id="hero-title" aria-label="嗨，这里是阿杨，计科大二，一个爱折腾的技术菜鸟。">
+        <span>嗨，这里是阿杨，</span>
+        <span>计科大二，</span>
+        <span>一个爱折腾的<em>技术菜鸟</em>。</span>
+      </h1>
+      <p class="hero-foot" aria-hidden="true">scroll / 往下逛</p>
+    </div>
+
+    <div class="terminal-wrap">
+      <div class="terminal" aria-label="终端窗口，依次输出：whoami 阿杨不淌口水；uname 嵌入式转边缘AI中；status 持续折腾">
+        <div class="term-bar" aria-hidden="true">
+          <span class="term-dot"></span><span class="term-dot"></span><span class="term-dot"></span>
+          <span class="term-title">guest@ayang:~</span>
+        </div>
+        <div class="term-body" id="terminal" aria-hidden="true"></div>
+        <noscript>
+          <div class="term-body term-static">
+            <div class="term-line"><span class="prompt">$</span> <span class="cmd">whoami</span></div>
+            <div class="term-line out is-shown">阿杨不淌口水</div>
+            <div class="term-line"><span class="prompt">$</span> <span class="cmd">uname</span></div>
+            <div class="term-line out is-shown mint">嵌入式转边缘AI中</div>
+            <div class="term-line"><span class="prompt">$</span> <span class="cmd">status</span></div>
+            <div class="term-line out is-shown hot">持续折腾</div>
+            <span class="cursor"></span>
+          </div>
+        </noscript>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section" id="work" aria-labelledby="work-title">
+    <div class="section-head">
+      <span class="sec-num">01</span>
+      <h2 id="work-title">最近在折腾</h2>
+      <span class="sec-note">selected work</span>
+    </div>
+
+    <div class="project-grid">
+      <article class="card project-card">
+        <a class="shot" href="https://yang-yty123.github.io/asr-transcriber/" aria-label="打开 ASR Transcriber 项目小站">
+          <img src="assets/asr-window.webp" width="1200" height="769" loading="lazy" decoding="async" alt="ASR Transcriber 的主界面：拖入音视频、任务列表和转写结果预览">
+        </a>
+        <div class="card-body">
+          <p class="kicker"><span class="dot"></span>已发布 / Windows</p>
+          <h3>ASR Transcriber</h3>
+          <p class="card-lede">把音视频拖进窗口，剩下的交给它。</p>
+          <p class="tags"><span>Qwen3-ASR</span><span>faster-whisper</span><span>本地离线</span></p>
+          <div class="card-links">
+            <a class="card-link" href="https://github.com/Yang-YTY123/asr-transcriber" target="_blank" rel="noopener">GitHub <span class="arrow" aria-hidden="true">↗</span></a>
+            <a class="card-link is-muted" href="https://yang-yty123.github.io/asr-transcriber/" target="_blank" rel="noopener">项目小站 <span class="arrow" aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card ghost-card">
+        <span class="wip" aria-hidden="true">WIP / 001</span>
+        <div class="chip-art" aria-hidden="true">
+          <svg viewBox="0 0 360 202" fill="none">
+            <path class="board" d="M42 35h276v132H42z" rx="0"/>
+            <path class="trace" d="M42 63h42m-42 76h42M276 63h42m-42 76h42M92 35V14m38 21V14m74 21V14m38 21V14M92 167v21m38-21v21m74-21v21m38-21v21"/>
+            <path class="trace hot" d="M64 63V51h44v18h50V51h47v39h57"/>
+            <path class="trace" d="M64 139v12h56v-26h44v32h57v-27h35"/>
+            <g class="pin">
+              <path d="M122 49h6v7h-6zm0 86h6v7h-6zm108-86h6v7h-6zm0 86h6v7h-6z"/>
+            </g>
+            <rect class="chip" x="129" y="65" width="102" height="62" rx="7"/>
+            <text x="180" y="93" text-anchor="middle">ESP32</text>
+            <text x="180" y="109" text-anchor="middle" font-size="7" opacity=".7">WROOM</text>
+            <circle class="led" cx="260" cy="91" r="3"/>
+            <text x="260" y="78" text-anchor="middle" font-size="7">PWR</text>
+            <text x="59" y="34" font-size="7" opacity=".5">REV.00</text>
+          </svg>
+        </div>
+        <div class="card-body">
+          <p class="kicker"><span class="dot live"></span>进行中 / 占位</p>
+          <h3>还在焊的嵌软项目</h3>
+          <p class="card-lede">大三前会做完，做好了放上来。</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="wrap section" id="maker" aria-labelledby="maker-title">
+    <div class="section-head">
+      <span class="sec-num">02</span>
+      <h2 id="maker-title">折腾清单</h2>
+      <span class="sec-note">on the bench</span>
+    </div>
+    <p class="maker-line" aria-label="STM32、ESP32、FreeRTOS、嵌入式 Linux、边缘 AI（在学 YOLO），还有一堆杂七杂八的全栈玩具">
+      <span>STM32</span>
+      <span>ESP32</span>
+      <span>FreeRTOS</span>
+      <span>嵌入式 Linux</span>
+      <span>边缘 AI <span class="tiny">（在学 YOLO）</span></span>
+      <span class="tail">还有一堆杂七杂八的全栈玩具</span>
+    </p>
+  </section>
+
+  <section class="wrap section" id="notes" aria-labelledby="notes-title">
+    <div class="section-head">
+      <span class="sec-num">03</span>
+      <h2 id="notes-title">随手写写</h2>
+      <span class="sec-note">notes / soon</span>
+    </div>
+    <ol class="notes-list">
+      <li class="note">
+        <span class="note-index">NOTE 01</span>
+        <div>
+          <h3>把一块 STM32 从点灯折腾到点屏</h3>
+          <p class="note-sub">过程应该比结果有意思</p>
+        </div>
+        <span class="note-state">还没写完</span>
+      </li>
+      <li class="note">
+        <span class="note-index">NOTE 02</span>
+        <div>
+          <h3>YOLO 跑上边缘设备之前，我先踩了这些坑</h3>
+          <p class="note-sub">踩坑记录，不是教程</p>
+        </div>
+        <span class="note-state">还没写完</span>
+      </li>
+      <li class="note">
+        <span class="note-index">NOTE 03</span>
+        <div>
+          <h3>一个语音转文字小工具，是怎么长出来的</h3>
+          <p class="note-sub">从“够用”到“真能用”</p>
+        </div>
+        <span class="note-state">大纲</span>
+      </li>
+    </ol>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-main">
+      <p class="footer-note">
+        <strong>这里没有留言板。</strong>
+        想聊板子、模型，或者单纯发现个 bug，邮件都收得到。
+      </p>
+      <nav class="footer-links" aria-label="联系与社交链接">
+        <a class="footer-link" href="https://github.com/Yang-YTY123" target="_blank" rel="noopener" aria-label="GitHub（新窗口）">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.3-4.3-2.2-6-2.7m12 5.2v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1-.3-3.5 1.3a12 12 0 0 0-6.2 0C7.4 3 6.4 3.3 6.4 3.3a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 5 9.8c0 4.5 2.7 5.6 5.5 5.9-.6.6-.6 1.2-.5 2v3.5"/></svg>
+          GitHub <span aria-hidden="true">↗</span>
+        </a>
+        <!-- TODO: 换成自己的 B 站空间地址（https://space.bilibili.com/你的UID） -->
+        <a class="footer-link" href="https://www.bilibili.com/" target="_blank" rel="noopener" aria-label="B站（新窗口）">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5 9 7m8-2.5L15 7M5.5 7h13A2.5 2.5 0 0 1 21 9.5v7A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5v-7A2.5 2.5 0 0 1 5.5 7Z"/><path d="M8 11v2m8-2v2"/></svg>
+          B站 <span aria-hidden="true">↗</span>
+        </a>
+        <a class="footer-link" href="mailto:19181790527@163.com">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>
+          19181790527@163.com
+        </a>
+      </nav>
+    </div>
+    <div class="footer-base">
+      <span>© <span id="year">2026</span> 阿杨不淌口水</span>
+      <span>手写 HTML / 无框架 / 无统计</span>
+      <button class="to-top" id="to-top" type="button">回到顶部 <span aria-hidden="true">↑</span></button>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <span class="toast-mark" aria-hidden="true"></span>
+  <span id="toast-text">你也玩这个啊。隐藏配色已解锁。</span>
+  <button id="toast-close" type="button" aria-label="关闭提示">×</button>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var root = document.documentElement;
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function store(key, value) {
+    try { localStorage.setItem(key, value); } catch (e) {}
+  }
+  function read(key) {
+    try { return localStorage.getItem(key); } catch (e) { return null; }
+  }
+
+  /* Theme ---------------------------------------------------------------- */
+  var toggle = document.getElementById('theme-toggle');
+  var themeIcon = document.getElementById('theme-icon');
+  var themeColor = document.querySelector('meta[name="theme-color"]');
+  var sunIcon = '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M21.5 12h-2M4.5 12h-2M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4M18.7 18.7l-1.4-1.4M6.7 6.7 5.3 5.3"/>';
+  var moonIcon = '<path d="M20.2 14.8A8.5 8.5 0 0 1 9.2 3.8 8.5 8.5 0 1 0 20.2 14.8Z"/>';
+
+  function applyTheme(theme, remember) {
+    root.dataset.theme = theme;
+    root.style.colorScheme = theme;
+    if (themeColor) themeColor.setAttribute('content', theme === 'light' ? '#f2efe8' : '#0b0f14');
+    if (themeIcon) themeIcon.innerHTML = theme === 'light' ? moonIcon : sunIcon;
+    if (toggle) toggle.setAttribute('aria-label', theme === 'light' ? '切换到深色模式' : '切换到浅色模式');
+    if (remember) store('ayang-theme', theme);
+  }
+
+  applyTheme(root.dataset.theme === 'light' ? 'light' : 'dark', false);
+  if (toggle) {
+    toggle.addEventListener('click', function () {
+      applyTheme(root.dataset.theme === 'light' ? 'dark' : 'light', true);
+    });
+  }
+  var systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+  if (systemTheme.addEventListener) {
+    systemTheme.addEventListener('change', function (event) {
+      if (!read('ayang-theme')) applyTheme(event.matches ? 'dark' : 'light', false);
+    });
+  }
+
+  /* Greeting + clock ----------------------------------------------------- */
+  var greetingEl = document.getElementById('greeting');
+  var clockEl = document.getElementById('clock');
+
+  function greetingFor(hour) {
+    if (hour < 5) return '凌晨好，夜猫子';
+    if (hour < 12) return '上午好，今天也来折腾';
+    if (hour < 18) return '下午好，进度条走到哪了';
+    return '晚上好，来坐会儿';
+  }
+  function tickClock() {
+    var now = new Date();
+    if (greetingEl) greetingEl.textContent = greetingFor(now.getHours());
+    if (clockEl) {
+      clockEl.textContent = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+      clockEl.setAttribute('datetime', now.toISOString());
+    }
+  }
+  tickClock();
+  window.setInterval(tickClock, 30000);
+
+  /* Daily quote ---------------------------------------------------------- */
+  var quoteEl = document.getElementById('hitokoto');
+  var fromEl = document.getElementById('hitokoto-from');
+  var todayKey = new Date().toLocaleDateString('zh-CN');
+
+  function renderQuote(text, from) {
+    if (!quoteEl || !text) return;
+    quoteEl.textContent = text;
+    quoteEl.title = from ? text + ' —— ' + from : text;
+    if (fromEl) fromEl.textContent = from ? '/ ' + from : '';
+    quoteEl.classList.remove('is-fresh');
+    void quoteEl.offsetWidth;
+    quoteEl.classList.add('is-fresh');
+  }
+
+  function loadCachedQuote() {
+    var cached = read('ayang-quote');
+    if (!cached) return false;
+    try {
+      var data = JSON.parse(cached);
+      if (data.day === todayKey && data.text) {
+        renderQuote(data.text, data.from);
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  if (!loadCachedQuote()) {
+    var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var timer = controller ? window.setTimeout(function () { controller.abort(); }, 2600) : null;
+    fetch('https://v1.hitokoto.cn/?c=d&c=i&c=k&encode=json', controller ? { signal: controller.signal } : {})
+      .then(function (response) {
+        if (!response.ok) throw new Error('quote unavailable');
+        return response.json();
+      })
+      .then(function (data) {
+        if (timer) window.clearTimeout(timer);
+        if (!data || !data.hitokoto) return;
+        var from = data.from || data.from_who || '';
+        renderQuote(data.hitokoto, from);
+        store('ayang-quote', JSON.stringify({ day: todayKey, text: data.hitokoto, from: from }));
+      })
+      .catch(function () {
+        if (timer) window.clearTimeout(timer);
+        /* Keep the local fallback. Failure stays silent on purpose. */
+      });
+  }
+
+  /* Terminal typewriter -------------------------------------------------- */
+  var terminal = document.getElementById('terminal');
+  var commands = [
+    { cmd: 'whoami', out: '阿杨不淌口水', cls: '' },
+    { cmd: 'uname', out: '嵌入式转边缘AI中', cls: 'mint' },
+    { cmd: 'status', out: '持续折腾', cls: 'hot' }
+  ];
+
+  function line(classes) {
+    var el = document.createElement('div');
+    el.className = 'term-line' + (classes ? ' ' + classes : '');
+    return el;
+  }
+
+  function fillTerminal() {
+    if (!terminal) return;
+    terminal.innerHTML = '';
+    commands.forEach(function (item) {
+      var cmdLine = line('');
+      cmdLine.innerHTML = '<span class="prompt">$</span> <span class="cmd is-done">' + item.cmd + '</span>';
+      terminal.appendChild(cmdLine);
+      var outLine = line('out is-shown ' + item.cls);
+      outLine.textContent = item.out;
+      terminal.appendChild(outLine);
+    });
+    var cursor = document.createElement('span');
+    cursor.className = 'cursor';
+    terminal.appendChild(cursor);
+  }
+
+  function wait(ms) {
+    return new Promise(function (resolve) { window.setTimeout(resolve, ms); });
+  }
+
+  function typeCommand(item, cmdText) {
+    return new Promise(function (resolve) {
+      var cmdLine = line('');
+      var prompt = document.createElement('span');
+      prompt.className = 'prompt';
+      prompt.textContent = '$';
+      var cmd = document.createElement('span');
+      cmd.className = 'cmd';
+      cmdLine.appendChild(prompt);
+      cmdLine.appendChild(document.createTextNode(' '));
+      cmdLine.appendChild(cmd);
+      terminal.appendChild(cmdLine);
+      var i = 0;
+      (function step() {
+        if (i < cmdText.length) {
+          cmd.textContent += cmdText.charAt(i++);
+          window.setTimeout(step, 42);
+        } else {
+          cmd.classList.add('is-done');
+          resolve();
+        }
+      })();
+    });
+  }
+
+  async function runTerminal() {
+    if (!terminal) return;
+    if (reduceMotion) { fillTerminal(); return; }
+    terminal.innerHTML = '';
+    await wait(380);
+    for (var i = 0; i < commands.length; i++) {
+      var item = commands[i];
+      await typeCommand(item, item.cmd);
+      await wait(220);
+      var out = line('out ' + item.cls);
+      out.textContent = item.out;
+      terminal.appendChild(out);
+      void out.offsetWidth;
+      out.classList.add('is-shown');
+      await wait(520);
+    }
+    var cursor = document.createElement('span');
+    cursor.className = 'cursor';
+    terminal.appendChild(cursor);
+  }
+
+  runTerminal().catch(fillTerminal);
+
+  /* Konami code ---------------------------------------------------------- */
+  var sequence = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+  var position = 0;
+  var toast = document.getElementById('toast');
+  var toastTimer = null;
+
+  function showToast(message) {
+    var text = document.getElementById('toast-text');
+    if (!toast) return;
+    if (text) text.textContent = message;
+    toast.classList.add('is-open');
+    if (toastTimer) window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(function () { toast.classList.remove('is-open'); }, 5200);
+  }
+
+  window.addEventListener('keydown', function (event) {
+    var key = event.key;
+    var target = event.target;
+    if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
+    var expected = sequence[position];
+    if (key.toLowerCase() === expected.toLowerCase()) {
+      position += 1;
+      if (position === sequence.length) {
+        position = 0;
+        root.classList.add('konami');
+        showToast('你也玩这个啊。隐藏配色已解锁。');
+      }
+    } else {
+      position = key === sequence[0] ? 1 : 0;
+    }
+  });
+  var toastClose = document.getElementById('toast-close');
+  if (toastClose) {
+    toastClose.addEventListener('click', function () {
+      if (toast) toast.classList.remove('is-open');
+      if (toastTimer) window.clearTimeout(toastTimer);
+    });
+  }
+
+  /* Footer --------------------------------------------------------------- */
+  var yearEl = document.getElementById('year');
+  if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+  var toTop = document.getElementById('to-top');
+  if (toTop) {
+    toTop.addEventListener('click', function () {
+      window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+    });
+  }
+
+  console.log('%c看到这句的，也是爱折腾的人。', 'color:#ff6b4a;font-size:14px;font-weight:700;font-family:monospace;');
+  console.log('%c↑↑↓↓←→←→BA —— 试试看。', 'color:#8fd8c1;font-size:11px;font-family:monospace;');
+})();
+</script>
+</body>
+</html>
