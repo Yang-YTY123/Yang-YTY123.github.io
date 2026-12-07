@@ -25,7 +25,7 @@ Qwen3-ASR-1.7B 走 `qwen-asr` 的 Transformers 后端，RTX 5070 Ti Laptop、FP1
 
 faster-whisper large-v3-turbo 用同一段音频，10.2 秒，RTF 0.13，自带时间戳。数字和英文术语没问题，但专名错得更多：饕餮→饕餅、魑魅魍魉→吃魅王两、龃龉→菊宇、虚与委蛇→须宇威仪。
 
-结果符合预期：Qwen 准确率优先，Whisper 速度和生态优先。默认引擎选 Qwen3-ASR-1.7B，同时把 faster-whisper 做成完整可切换的引擎，不当作降级选项。这个组合后来也成了软件的主要卖点之一。
+结果符合预期：Qwen 准确率优先，Whisper 速度和生态优先。默认引擎选 Qwen3-ASR-1.7B，同时把 faster-whisper 做成完整可切换的引擎，不当作降级选项。两个引擎共用同一套队列、历史和输出，默认值可以随时改。
 
 ### 推理后端
 
@@ -35,7 +35,7 @@ faster-whisper large-v3-turbo 用同一段音频，10.2 秒，RTF 0.13，自带�
 
 PySide6 加 qfluentwidgets。Electron 会多带一个运行时，Tk 做出可用的深色界面要写大量样式；PySide6 的线程、信号、文件对话框都是现成的，打包体积也可控。
 
-没有用 PyInstaller 打成单文件。torch 2.6 GB，加上 cuDNN 和各种 DLL，单文件启动要解压，杀毒软件误报也多。改成首次启动时创建 venv、按锁文件安装依赖，安装包保持在 1 MB 左右。
+没有用 PyInstaller 打成单文件。torch 2.6 GB，加上 cuDNN 和各种 DLL，单文件每次启动要解压，升级也要重新打包。改成首次启动时创建 venv、按锁文件安装依赖，安装包保持在 1 MB 左右。
 
 ### 时间戳
 
@@ -109,7 +109,7 @@ SRT 按标点、长度和时长切 cue：单条不超过 42 个字符、8 秒，
 3. ffmpeg 的官方包和 GitHub 镜像都慢。gyan.dev 实测 9–20 KB/s，ghproxy 80–200 KB/s，119 MB 的包要下十几分钟。改用 PyPI 的 `imageio-ffmpeg` 轮子：38.9 MB，国内镜像几秒下完，解压出 `ffmpeg.exe` 放到 `.tools/ffmpeg/bin`。这个包不带 ffprobe，所以 `probe()` 增加了用 `ffmpeg -i` 解析时长和音轨的兜底。
 4. PyPI 对没有 User-Agent 的请求返回 403。下载器统一带 `ASR-Transcriber-Bootstrap/0.1`。
 
-另外，PowerShell 5.1 按 ANSI 读取无 BOM 的脚本，中文会乱码并报语法错误。所有 `.ps1` 都改成 UTF-8 BOM + CRLF，脚本里也加了自检。
+另外，PowerShell 5.1 按 ANSI 读取无 BOM 的脚本，中文会乱码并报语法错误。`bootstrap.ps1` 改成 UTF-8 BOM + CRLF，写入脚本的步骤也固定了编码。
 
 最终在删掉 `.venv` 和 `.tools` 的干净环境里跑了一遍，最小 PATH，没有系统 Python：
 
