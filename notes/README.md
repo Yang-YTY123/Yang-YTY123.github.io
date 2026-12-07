@@ -34,6 +34,7 @@
 
 | 编号 | 标题 | 项目 |
 | --- | --- | --- |
+| 002 | 从一次蓝屏到可用工具：Lidless 内屏熄屏开发记录 | [Lidless](https://github.com/Yang-YTY123/screen-off-keep-awake) |
 | 001 | 从选模型到裸机自举：ASR Transcriber 开发记录 | [ASR Transcriber](https://github.com/Yang-YTY123/asr-transcriber) |
 | 00 | 阿杨咕咕中...（置底占位，不是正文文件） | 下一个项目 |
 
