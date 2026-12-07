@@ -1388,7 +1388,8 @@
     guButton.addEventListener('click', function () {
       playGu();
       shakeGu();
-      spawnDove();
+      /* 先让按钮抖起来，再让鸽子从按钮中心飞出去。 */
+      window.setTimeout(spawnDove, 180);
       if (!guPanic) setNote00(true);
       if (guRestoreTimer) window.clearTimeout(guRestoreTimer);
       guRestoreTimer = window.setTimeout(function () {
