@@ -12,7 +12,7 @@ Lidless · [GitHub ↗](https://github.com/Yang-YTY123/screen-off-keep-awake)
 
 ![Lidless 主窗口：待机中，设置区与上次会话](../assets/lidless-main.png)
 
-*主窗口。状态、上次会话、设置都在一屏内；满屏没有"锁屏"入口。*
+*主窗口。状态、上次会话、设置都在一屏内；界面里没有"锁屏"入口。*
 
 ## 选型：先证伪几条直觉路线
 
@@ -39,7 +39,7 @@ Lidless · [GitHub ↗](https://github.com/Yang-YTY123/screen-off-keep-awake)
 
 待机中 → 倒计时中 → 熄屏中 → 已结束，四个状态驱动全部界面。真正熄屏的入口只有一条：读当前 AC/DC 的超时值 → 备份到 `%LOCALAPPDATA%\Lidless\video-idle-backup.txt` → 写入 2 秒 → 轮询 `CONSOLE_DISPLAY_STATE` 电源通知，看到 0 才算成功。17 秒内没看到就回滚并把失败原因写回界面，绝不把"已熄灭"当默认值显示。
 
-写入超时后要立刻 `SetThreadExecutionState(ES_CONTINUOUS | ES_DISPLAY_REQUIRED)` 再立刻清掉，强制系统按新超时重新计时；否则旧计时器还在跑，实际生效时间会随机漂到几秒到十几秒。加上这一步，熄屏耗时从 0.7～7 秒的抖动收敛到 2.5～3.4 秒。
+写入超时后要立刻 `SetThreadExecutionState(ES_CONTINUOUS | ES_DISPLAY_REQUIRED)` 再立刻清掉，强制系统按新超时重新计时；否则旧计时器还在跑，实际生效时间会随机漂到几秒到十几秒。加上这一步，熄屏耗时从 0.7～7 秒的抖动收敛到 2.5～3.7 秒。
 
 ![倒计时界面：大字倒计时与当前快捷键](../assets/lidless-countdown.png)
 
@@ -117,7 +117,7 @@ dotnet publish src/Lidless/Lidless.csproj -c Release -r win-x64 `
 
 ## 它值得用的地方
 
-**面板是真断电，不是调暗。** 判据是 `CONSOLE_DISPLAY_STATE` 电源通知变成 0，而不是"看起来黑了"。2.5～3.4 秒完成，17 秒失败会明确报错并回滚。
+**面板是真断电，不是调暗。** 判据是 `CONSOLE_DISPLAY_STATE` 电源通知变成 0，而不是"看起来黑了"。2.5～3.7 秒完成，17 秒失败会明确报错并回滚。
 
 **熄屏期间机器全速。** 保活请求挡住新型待机，10 分钟浸泡的最大心跳间隔 1.014 秒；真人按键一次唤醒、无回黑，实测 16 分钟会话一次结束。
 
