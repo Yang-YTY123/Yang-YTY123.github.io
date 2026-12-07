@@ -447,6 +447,22 @@
     transition: transform .65s cubic-bezier(.2, .7, .2, 1);
   }
   .project-card:hover .shot img { transform: scale(1.018); }
+  /* Lidless 的截图是整窗竖图：不裁切，按原始比例居中展示。
+     窄屏时限制高度，多出来的两侧用暗色点阵补齐，像刻意留的画框。 */
+  .project-card--portrait .shot {
+    aspect-ratio: auto;
+    display: flex; align-items: center; justify-content: center;
+    background:
+      radial-gradient(circle at 1px 1px, rgba(255, 255, 255, .055) 1px, transparent 1.2px) 0 0 / 18px 18px,
+      #0a0d11;
+  }
+  .project-card--portrait .shot::after { display: none; }
+  .project-card--portrait .shot img {
+    width: auto; height: auto;
+    max-width: 100%; max-height: 560px;
+    object-fit: contain;
+  }
+  .project-card--portrait:hover .shot img { transform: none; }
   .card-body {
     display: flex;
     flex: 1;
@@ -616,20 +632,38 @@
     font-family: var(--font-mono);
     font-size: 9px;
     letter-spacing: .1em;
+    white-space: nowrap;
   }
+  .note-copy {
+    min-width: 0;
+    transition: opacity .16s ease, transform .16s ease;
+  }
+  .note-copy.is-swapping { opacity: 0; transform: translateY(-3px); }
   .note h3 {
     font-size: clamp(.98rem, 1.15vw, 1.12rem);
     font-weight: 560;
     line-height: 1.5;
     letter-spacing: -.012em;
+    transition: color .2s ease;
   }
   .note-sub {
     margin-top: 3px;
     color: var(--faint);
     font-family: var(--font-mono);
     font-size: 9px;
+    line-height: 1.65;
     letter-spacing: .05em;
   }
+  .note-sub a {
+    color: var(--muted);
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 1px;
+    transition: color .2s ease, border-color .2s ease;
+  }
+  .note-sub a:hover { color: var(--accent); border-color: var(--accent); }
+  .note-pinned { background: color-mix(in srgb, var(--accent-soft) 16%, transparent); }
+  .note-pinned .note-index { color: var(--muted); }
+  .note-pinned.is-panic h3 { color: var(--accent); }
   .note-state {
     padding: 4px 9px;
     border: 1px solid var(--line);
@@ -641,6 +675,33 @@
     white-space: nowrap;
   }
   .note:hover .note-state { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
+  .gu-button {
+    background: color-mix(in srgb, var(--accent-soft) 72%, transparent);
+    color: var(--accent);
+    border-color: color-mix(in srgb, var(--accent) 32%, var(--line));
+    cursor: pointer;
+    transition: color .2s ease, border-color .2s ease, background-color .2s ease;
+  }
+  .gu-button:hover,
+  .gu-button:focus-visible { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+  .gu-button.is-shaking { animation: gu-shake .52s cubic-bezier(.36, .07, .19, .97); }
+  @keyframes gu-shake {
+    0%, 100% { transform: translate(0, 0) rotate(0); }
+    12% { transform: translate(-2px, 1px) rotate(-3deg); }
+    24% { transform: translate(3px, -1px) rotate(3deg); }
+    36% { transform: translate(-3px, 0) rotate(-2deg); }
+    48% { transform: translate(2px, 1px) rotate(2deg); }
+    60% { transform: translate(-1px, 0) rotate(-1deg); }
+    72% { transform: translate(1px, -1px) rotate(1deg); }
+  }
+  .dove-fly {
+    position: fixed; z-index: 80;
+    left: 0; top: 0;
+    font-size: 1.8rem; line-height: 1;
+    pointer-events: none; user-select: none;
+    filter: drop-shadow(0 3px 8px rgba(0, 0, 0, .35));
+    will-change: transform, opacity;
+  }
 
   .footer {
     margin-top: clamp(5rem, 10vw, 8rem);
@@ -669,12 +730,15 @@
     padding: 8px 12px;
     border: 1px solid var(--line);
     border-radius: 999px;
+    background: transparent;
     color: var(--muted);
     font-family: var(--font-mono);
     font-size: 10px;
+    cursor: pointer;
     transition: color .2s ease, border-color .2s ease, transform .2s ease;
   }
   .footer-link:hover { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 52%, var(--line)); transform: translateY(-1px); }
+  .footer-link.is-copied { color: var(--accent-2); border-color: color-mix(in srgb, var(--accent-2) 48%, var(--line)); }
   .footer-link svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
   .footer-base {
     display: flex; align-items: center; justify-content: space-between; gap: 18px;
@@ -732,6 +796,7 @@
     .terminal-wrap { justify-self: start; max-width: 500px; }
     .hero-title { font-size: clamp(2.25rem, 7.4vw, 4.2rem); }
     .project-grid { grid-template-columns: 1fr; }
+    .project-card--portrait .shot img { max-height: 720px; }
     .ghost-card { min-height: 0; }
     .chip-art { min-height: 184px; }
   }
@@ -767,7 +832,7 @@
     .maker-line { display: block; line-height: 2.05; }
     .maker-line span { display: inline; }
     .maker-line span + span::before { margin: 0 .55em; }
-    .note { grid-template-columns: 34px minmax(0, 1fr); gap: 10px 8px; padding: 17px 2px; }
+    .note { grid-template-columns: 48px minmax(0, 1fr); gap: 10px 8px; padding: 17px 2px; }
     .note-state { grid-column: 2; justify-self: start; margin-top: 2px; }
     .note:hover { padding-left: 5px; }
     .footer-main { display: block; }
@@ -797,7 +862,7 @@
   "name": "阿杨不淌口水",
   "alternateName": "Yang-YTY123",
   "url": "https://yang-yty123.github.io/",
-  "email": "mailto:19181790527@163.com",
+  "email": "19181790527\u0040163\u002ecom",
   "sameAs": [
     "https://github.com/Yang-YTY123"
   ]
@@ -889,9 +954,9 @@
         </div>
       </article>
 
-      <article class="card project-card">
+      <article class="card project-card project-card--portrait">
         <a class="shot" href="https://yang-yty123.github.io/screen-off-keep-awake/" aria-label="打开 Lidless 项目小站">
-          <img src="assets/lidless-window.png" width="1200" height="769" loading="lazy" decoding="async" alt="Lidless 的主界面：熄屏设置、上次会话统计和语言切换按钮">
+          <img src="assets/lidless-window.webp" width="1100" height="1262" loading="lazy" decoding="async" alt="Lidless 的主界面：从标题栏到状态栏完整展示，包含熄屏设置、上次会话统计和语言切换按钮">
         </a>
         <div class="card-body">
           <p class="kicker"><span class="dot"></span>已发布 / Windows</p>
@@ -951,33 +1016,22 @@
   <section class="wrap section" id="notes" aria-labelledby="notes-title">
     <div class="section-head">
       <span class="sec-num">03</span>
-      <h2 id="notes-title">随手写写</h2>
-      <span class="sec-note">notes / soon</span>
+      <h2 id="notes-title">开发笔记</h2>
+      <span class="sec-note">notes / log</span>
     </div>
+    <!-- 笔记列表：新笔记按编号升序追加在 NOTE 00 上方。
+         正文放 notes/NNN-slug.md，并在 notes/README.md 登记索引。
+         每条格式：NOTE 编号 / h3 大标题 / note-sub 一行「项目名 · GitHub 链接」。 -->
     <ol class="notes-list">
-      <li class="note">
-        <span class="note-index">NOTE 01</span>
-        <div>
-          <h3>把一块 STM32 从点灯折腾到点屏</h3>
-          <p class="note-sub">过程应该比结果有意思</p>
+      <!-- 新笔记插在这里，NOTE 00 上方。 -->
+      <!-- NOTE 00：永久置底占位。任何情况下都在最后，新笔记一律插到它上方，不要移动或删除。 -->
+      <li class="note note-pinned" id="note-00">
+        <span class="note-index">NOTE 00</span>
+        <div class="note-copy" id="note-00-copy" aria-live="polite" aria-atomic="true">
+          <h3 id="note-00-title">阿杨咕咕中...</h3>
+          <p class="note-sub" id="note-00-sub">为下一个项目新建文件夹中...</p>
         </div>
-        <span class="note-state">还没写完</span>
-      </li>
-      <li class="note">
-        <span class="note-index">NOTE 02</span>
-        <div>
-          <h3>YOLO 跑上边缘设备之前，我先踩了这些坑</h3>
-          <p class="note-sub">踩坑记录，不是教程</p>
-        </div>
-        <span class="note-state">还没写完</span>
-      </li>
-      <li class="note">
-        <span class="note-index">NOTE 03</span>
-        <div>
-          <h3>一个语音转文字小工具，是怎么长出来的</h3>
-          <p class="note-sub">从“够用”到“真能用”</p>
-        </div>
-        <span class="note-state">大纲</span>
+        <button class="note-state gu-button" id="gu-button" type="button" aria-label="不许咕，点击试试">不许咕！</button>
       </li>
     </ol>
   </section>
@@ -987,18 +1041,18 @@
   <div class="wrap">
     <div class="footer-main">
       <p class="footer-note">
-        <strong>这里没有留言板。</strong>
-        想聊板子、模型，或者单纯发现个 bug，邮件都收得到。
+        <strong>联系</strong>
+        想聊技术、交流想法，直接发邮件给我；发现 Bug，欢迎去对应项目仓库提 issue。邮件都收得到。
       </p>
       <nav class="footer-links" aria-label="联系与社交链接">
         <a class="footer-link" href="https://github.com/Yang-YTY123" target="_blank" rel="noopener" aria-label="GitHub（新窗口）">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.3-4.3-2.2-6-2.7m12 5.2v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1-.3-3.5 1.3a12 12 0 0 0-6.2 0C7.4 3 6.4 3.3 6.4 3.3a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 5 9.8c0 4.5 2.7 5.6 5.5 5.9-.6.6-.6 1.2-.5 2v3.5"/></svg>
           GitHub <span aria-hidden="true">↗</span>
         </a>
-        <a class="footer-link" href="mailto:19181790527@163.com">
+        <button class="footer-link copy-email" id="copy-email" type="button" data-user="19181790527" data-domain="163.com" aria-label="复制邮箱地址" title="点一下复制邮箱">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>
-          19181790527@163.com
-        </a>
+          <span id="email-label">邮箱</span>
+        </button>
       </nav>
     </div>
     <div class="footer-base">
@@ -1224,6 +1278,165 @@
     if (toastTimer) window.clearTimeout(toastTimer);
     toastTimer = window.setTimeout(function () { toast.classList.remove('is-open'); }, 5200);
   }
+
+  /* NOTE 00: 不许咕！ ----------------------------------------------------- */
+  var note00 = document.getElementById('note-00');
+  var note00Copy = document.getElementById('note-00-copy');
+  var note00Title = document.getElementById('note-00-title');
+  var note00Sub = document.getElementById('note-00-sub');
+  var guButton = document.getElementById('gu-button');
+  var guRestoreTimer = null;
+  var guSwapTimer = null;
+  var guPanic = false;
+  var audioCtx = null;
+
+  /* 音效不用外部文件：Web Audio 现场合成三声带颤音的“咕”。
+     不依赖 CDN、没有采样版权问题，也不会因为链接失效而静音。 */
+  function playGu() {
+    var AudioCtor = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtor) return;
+    try {
+      if (!audioCtx) audioCtx = new AudioCtor();
+      if (audioCtx.state === 'suspended' && audioCtx.resume) audioCtx.resume();
+      var now = audioCtx.currentTime + 0.02;
+      var master = audioCtx.createGain();
+      master.gain.setValueAtTime(0.18, now);
+      master.connect(audioCtx.destination);
+      [0, 0.14, 0.29].forEach(function (offset, index) {
+        var osc = audioCtx.createOscillator();
+        var lfo = audioCtx.createOscillator();
+        var lfoGain = audioCtx.createGain();
+        var gain = audioCtx.createGain();
+        var filter = audioCtx.createBiquadFilter();
+        var start = now + offset;
+        var base = 305 - index * 32;
+        osc.type = index === 1 ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(base, start);
+        osc.frequency.exponentialRampToValueAtTime(138 - index * 8, start + 0.18);
+        lfo.frequency.setValueAtTime(18 + index * 4, start);
+        lfoGain.gain.setValueAtTime(24, start);
+        lfo.connect(lfoGain);
+        lfoGain.connect(osc.frequency);
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(900, start);
+        filter.Q.setValueAtTime(6, start);
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(0.34 / (index + 1), start + 0.018);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.23);
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(master);
+        osc.start(start);
+        osc.stop(start + 0.25);
+        lfo.start(start);
+        lfo.stop(start + 0.25);
+      });
+    } catch (e) {}
+  }
+
+  function shakeGu() {
+    if (!guButton) return;
+    guButton.classList.remove('is-shaking');
+    void guButton.offsetWidth;
+    guButton.classList.add('is-shaking');
+    window.setTimeout(function () {
+      if (guButton) guButton.classList.remove('is-shaking');
+    }, 600);
+  }
+
+  function spawnDove() {
+    if (reduceMotion || !guButton || !document.body || !document.body.animate) return;
+    var rect = guButton.getBoundingClientRect();
+    var startX = rect.left + rect.width / 2;
+    var startY = rect.top + rect.height / 2;
+    var dove = document.createElement('span');
+    dove.className = 'dove-fly';
+    dove.textContent = '🕊️';
+    dove.setAttribute('aria-hidden', 'true');
+    dove.style.left = startX + 'px';
+    dove.style.top = startY + 'px';
+    document.body.appendChild(dove);
+    var endX = -(startX + 90);
+    var glide = dove.animate([
+      { transform: 'translate(-50%, -50%) translate(0, 0) scale(.2) rotate(-18deg)', opacity: 0 },
+      { transform: 'translate(-50%, -50%) translate(0, -24px) scale(1.12) rotate(7deg)', opacity: 1, offset: .16 },
+      { transform: 'translate(-50%, -50%) translate(' + (endX * .55) + 'px, -62px) scale(1) rotate(-5deg)', opacity: 1, offset: .68 },
+      { transform: 'translate(-50%, -50%) translate(' + endX + 'px, -86px) scale(.82) rotate(10deg)', opacity: 0 }
+    ], { duration: 1250, easing: 'cubic-bezier(.18, .72, .24, 1)', fill: 'forwards' });
+    glide.onfinish = function () {
+      if (dove.parentNode) dove.parentNode.removeChild(dove);
+    };
+    window.setTimeout(function () {
+      if (dove.parentNode) dove.parentNode.removeChild(dove);
+    }, 1600);
+  }
+
+  function setNote00(panic) {
+    if (!note00Copy || !note00Title || !note00Sub) return;
+    note00Copy.classList.add('is-swapping');
+    if (guSwapTimer) window.clearTimeout(guSwapTimer);
+    guSwapTimer = window.setTimeout(function () {
+      note00Title.textContent = panic ? '呃啊！不咕了不咕了😭' : '阿杨咕咕中...';
+      note00Sub.textContent = panic ? '新项目很快端上来！' : '为下一个项目新建文件夹中...';
+      note00.classList.toggle('is-panic', panic);
+      note00Copy.classList.remove('is-swapping');
+    }, reduceMotion ? 0 : 150);
+    guPanic = panic;
+  }
+
+  if (guButton && note00) {
+    guButton.addEventListener('click', function () {
+      playGu();
+      shakeGu();
+      spawnDove();
+      if (!guPanic) setNote00(true);
+      if (guRestoreTimer) window.clearTimeout(guRestoreTimer);
+      guRestoreTimer = window.setTimeout(function () {
+        setNote00(false);
+      }, 4200);
+    });
+  }
+
+  /* Email: 一键复制，不在 HTML 里写明文地址。 ----------------------------- */
+  var emailButton = document.getElementById('copy-email');
+  var emailLabel = document.getElementById('email-label');
+  var emailTimer = null;
+
+  function legacyCopy(text) {
+    var area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.top = '-9999px';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(area);
+    return ok;
+  }
+
+  function copyEmail() {
+    if (!emailButton || !emailLabel) return;
+    var email = emailButton.getAttribute('data-user') + '@' + emailButton.getAttribute('data-domain');
+    function done(ok) {
+      emailButton.classList.toggle('is-copied', ok);
+      emailLabel.textContent = ok ? '已复制 ✓' : '邮箱';
+      showToast(ok ? '邮箱已复制：' + email : '邮箱：' + email);
+      if (emailTimer) window.clearTimeout(emailTimer);
+      emailTimer = window.setTimeout(function () {
+        emailButton.classList.remove('is-copied');
+        emailLabel.textContent = '邮箱';
+      }, 2600);
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(email).then(function () { done(true); }, function () { done(legacyCopy(email)); });
+    } else {
+      done(legacyCopy(email));
+    }
+  }
+  if (emailButton) emailButton.addEventListener('click', copyEmail);
 
   window.addEventListener('keydown', function (event) {
     var key = event.key;
